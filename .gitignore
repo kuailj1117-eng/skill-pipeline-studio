@@ -1,0 +1,26 @@
+node_modules/
+.pnp
+.pnp.js
+build/
+dist/
+out/
+*.log
+
+# Remotion 缓存与调试
+.cdp/
+remotion-qa/
+qa-out/
+qa-frames/
+va-out/
+remotion-webpack-bundle-*
+
+# 临时合成中间件（可重跑生成）
+_tts/edge/*.mp3
+_tts/edge/*_r*_l*.wav
+_tts/tmp/
+__pycache__/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini

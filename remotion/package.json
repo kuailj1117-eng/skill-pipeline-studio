@@ -1,0 +1,23 @@
+{
+  "name": "skill-pipeline-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《我把做视频这件事做成了一条流水线》— Remotion 成片。无 TTS，BGM + 用户本人配音。",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts SkillPipeline out/skill-pipeline.mp4 --concurrency=2 --gl=angle",
+    "still": "remotion still src/index.ts SkillPipeline out/still.png --frame=140 --gl=angle",
+    "cover": "node scripts/cover.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.7.3"
+  }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>skill-pipeline-studio</title>
+<style>
+  body{margin:0;background:#f7f1e6;color:#221e1a;font:16px/1.7 "Inter","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:56px 28px 96px}
+  h1{font-size:34px;line-height:1.25;margin:0 0 8px;letter-spacing:.5px}
+  .sub{color:#6b5f51;font-size:17px;margin:0 0 36px}
+  h2{font-size:22px;margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid rgba(176,110,24,.35)}
+  h3{font-size:17px;margin:26px 0 8px;color:#a9661a}
+  code{font-family:"JetBrains Mono",Consolas,monospace;background:rgba(34,30,26,.06);padding:2px 6px;border-radius:4px;font-size:.9em}
+  pre{background:rgba(34,30,26,.055);border-left:3px solid #d99a34;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+  pre code{background:none;padding:0}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+  th,td{border:1px solid rgba(34,30,26,.14);padding:8px 12px;text-align:left}
+  th{background:rgba(217,154,52,.16);font-weight:700}
+  ul,ol{padding-left:22px}
+  li{margin:5px 0}
+  .tag{display:inline-block;background:rgba(34,30,26,.055);border:1px solid rgba(176,110,24,.38);border-radius:999px;padding:2px 12px;font-size:12.5px;color:#a9661a;margin:0 6px 6px 0;font-weight:600}
+  .note{background:rgba(232,182,90,.15);border-left:3px solid #d99a34;padding:12px 16px;border-radius:0 6px 6px 0;margin:18px 0;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>我用一条流水线，把 5 个 skill 做成一条片</h1>
+<p class="sub">从事实源到成片：选品三筛 → 三段式 → 12 分镜 → 163 句口播 → 4:3 / 3:4 封面 → 五质检</p>
+
+<span class="tag">Remotion 4.0.549</span>
+<span class="tag">React 19</span>
+<span class="tag">edge-tts</span>
+<span class="tag">全自动</span>
+<span class="tag">128.1s / 1080p</span>
+
+<h2>这是什么</h2>
+<p>一个可以复用的视频生产流水线。核心只有一句话：</p>
+<div class="note"><strong>先立事实源，代价不能删，同类只留一个，字幕跟着音频走。</strong></div>
+<p>这套流程把「找 5 个 skill → 做成一条片 → 出封面和标题」变成机械动作：所有数字只有一个来源，所有产物都从它派生，任何一环出问题都能定位到具体环节。</p>
+
+<h2>为什么需要它</h2>
+<p>做技术推荐类视频，最容易翻车的不是剪辑，是<strong>数据失真</strong>：star 数随口说、安装命令凭记忆、缺点只说好听的。观众一旦验证到一处错，整条片的可信度就没了。</p>
+<p>所以第一件事不是写脚本，是立一份<strong>事实源</strong>。它是一份 Markdown，写着每个仓库的 star、许可证、省掉的活、硬规则、代价。之后所有产物（字幕、封面、标题、口播稿）都只从它派生，任何数字都能在原表里查到。</p>
+
+<h2>产物</h2>
+<table>
+<thead><tr><th>文件</th><th>规格</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>out/skill-pipeline-edge.mp4</code></td><td>128.1s · 1920×1080 · 30fps · AAC 48k</td><td>成片（edge-tts YunxiNeural 配音）</td></tr>
+<tr><td><code>out/skill-pipeline-bgm.mp4</code></td><td>同上</td><td>纯 BGM 版（无人声）</td></tr>
+<tr><td><code>out/covers/cover-4x3.png</code></td><td>1440×1080</td><td>深墨底封面（投竖版之外的版面）</td></tr>
+<tr><td><code>out/covers/cover-3x4.png</code></td><td>1080×1440</td><td>竖版封面</td></tr>
+<tr><td><code>out/covers-light/cover-4x3.png</code></td><td>1440×1080</td><td>暖米白封面（非黑色系）</td></tr>
+<tr><td><code>out/covers-light/cover-3x4.png</code></td><td>1080×1440</td><td>暖米白竖版</td></tr>
+<tr><td><code>out/covers/publish.md</code></td><td>—</td><td>6 条标题 + 简介 + 五质检清单</td></tr>
+</tbody>
+</table>
+
+<h2>目录结构</h2>
+<pre><code>skill-pipeline/
+├── public/
+│   ├── source.md          ★ 唯一事实源（所有数字的唯一来源）
+│   ├── storyboard.md      12 分镜脚本
+│   ├── voiceover.md       口播稿（22 句，带建议秒数）
+│   ├── titles.md          标题方案
+│   ├── qa.md              质检清单
+│   └── bgm.mp3            原创 BGM（128s，棕噪垫 + 四和弦）
+├── scripts/
+│   ├── retime.mjs         按语速重算时间轴
+│   ├── count_narration.ps1 口播字数统计
+│   ├── patch_cues.py      cues 批量修补
+│   └── qa.ps1             五质检自动化
+├── remotion/
+│   ├── src/
+│   │   ├── timeline.ts    ★ 时间轴（12 分镜的 dur/from/cues）
+│   │   ├── theme.ts       色板与字体
+│   │   ├── kit.tsx        通用组件（Atmosphere/Rings/Subtitle…）
+│   │   ├── Root.tsx       主合成（音轨挂载）
+│   │   ├── Cover.tsx      深色封面
+│   │   ├── CoverLight.tsx 暖米白封面
+│   │   └── shots/         S01…S12 各分镜
+│   ├── _edge_voice.py     ★ edge-tts 配音合成 + DSP
+│   ├── _render.mjs        ★ 绕过 CLI 的稳定渲染
+│   ├── _shots.mjs         单帧导出（封面用）
+│   └── public/voice/      s01…s12.wav（配音成品）
+└── remotion-qa/           独立的 QA 沙盒（不改主工程）</code></pre>
+
+<h2>快速开始</h2>
+<h3>1. 装依赖</h3>
+<pre><code>cd remotion
+npm install</code></pre>
+
+<h3>2. 合成配音</h3>
+<pre><code>pip install edge-tts
+python _edge_voice.py</code></pre>
+<p>12 段逐句合成 + DSP + 自动卡到分镜时长。脚本会逐档提速重合成，直到语音装进分镜，<strong>绝不裁词</strong>。</p>
+
+<h3>3. 出成片</h3>
+<pre><code>node _render.mjs SkillPipeline out/skill-pipeline.mp4</code></pre>
+
+<h3>4. 出封面</h3>
+<pre><code>node _shots.mjs Cover43:110 Cover34:110</code></pre>
+<p>取第 110 帧（入场动画已稳定、虚线框已跑完一圈的位置）。</p>
+
+<h2>核心技术点</h2>
+
+<h3>① 事实源是唯一数字来源</h3>
+<p><code>public/source.md</code> 里有张<strong>数字白名单</strong>：<code>207k · 336k · 160k · 69k · 38k · 1497+ · 22 · 15 · 50 · 1.2M · 100 token · 80 词 · 1280×800</code>。任何产物里出现的数字，必须在这张表里。白名单外的数字不许进字幕。</p>
+<p>改数字只改 source.md，然后重跑流水线。这条规则让「观众发现谎报」的概率在结构上归零。</p>
+
+<h3>② 配音用 edge-tts + DSP，不用系统 TTS</h3>
+<p><code>edge-tts</code> 走微软 Edge 的在线神经语音（Azure 同源），<strong>免 key、不消耗额度</strong>。合成后套一条 5 段 DSP：</p>
+<pre><code>highpass=f=88              # 切掉低频轰隆
+equalizer=f=2600:g=4.5     # 2.6kHz 存在感/咬字（最关键）
+equalizer=f=180:g=2.0      # 补胸腔厚度
+acompressor=ratio=7        # 把每个字压成一样响
+volume=1.9 + alimiter=0.95 # 拉满密度再限幅</code></pre>
+<p>2.6kHz 那一段是「听起来有人味」的核心，去掉就像隔层布。整体响度落在 -16.9 LUFS / 真峰值 -4.0 dBFS，正好在抖音口播的标准区间。</p>
+
+<h3>③ 语速自适应，绝不裁词</h3>
+<p>神经语音自然语速约 4.1 字/秒，而分镜时长按 5.4 字/秒倒推。脚本的解法是：</p>
+<pre><code>for rate in [8, 15, 22, 30, 38, 45, 52, 60, 70]:
+    合成 → 拼接 → 若装得下就停，否则升一档
+全部失败 → 用 ffmpeg atempo 时间压缩（不改音高）</code></pre>
+<p>早期版本直接裁掉超出部分，导致 11/12 段话没念完就被切断——这是必须避开的坑。</p>
+
+<h3>④ 字幕跟着音频走</h3>
+<p><code>timeline.ts</code> 里每段有 <code>cues</code> 数组，记录每句的起始秒数。恒等式：</p>
+<pre><code>末句 cue = dur - 末句所需时长</code></pre>
+<p>视觉节拍全部由 <code>blockAt()</code> 从 cues 推导，不再手写帧号。这样「字幕已念完、画面还没亮」这种错位在结构上不可能发生。</p>
+
+<h3>⑤ 绕过 Remotion CLI 的渲染路径</h3>
+<p><code>_render.mjs</code> 不走 <code>remotion render</code>，而是手动串：</p>
+<pre><code>bundle() → RenderInternals.prepareServer()
+         → RenderInternals.internalOpenBrowser({chrome, headless-shell})
+         → selectComposition() → renderMedia()</code></pre>
+<p>原因：CLI 在某些本机 Chrome 版本下会踩 chromiumOptions / serveUrl undefined 的坑。手串一次之后稳定复现。</p>
+
+<h2>踩过的坑</h2>
+<table>
+<thead><tr><th>现象</th><th>根因</th><th>解法</th></tr></thead>
+<tbody>
+<tr><td>11/12 段人声被硬切</td><td>只做了裁剪、没做压缩</td><td>逐档提 rate 重合成，末档 atempo 兜底</td></tr>
+<tr><td>字幕整段只剩尾句</td><td><code>cueFrames</code> 给绝对帧，但组件在 Sequence 内拿到的是相对帧</td><td>传 <code>f - toFrames(shot.from)</code></td></tr>
+<tr><td>封面文案乱码</td><td>源码被 GBK 污染</td><td>修成 UTF-8，<code>BGM + 本人配音</code></td></tr>
+<tr><td><code>chromiumOptions undefined</code></td><td>直接调 <code>getCompositions</code></td><td>走 <code>internalGetCompositions</code> + 手工装配 server/browser</td></tr>
+<tr><td>2.6kHz 缺失听感发闷</td><td>漏了存在感频段</td><td>DSP 链里补 <code>equalizer=f=2600:g=4.5</code></td></tr>
+</tbody>
+</table>
+
+<h2>五质检</h2>
+<ol>
+<li><strong>数据一致</strong> — 片子里每个数字都能在 source.md 找到原值</li>
+<li><strong>代价在场</strong> — 每个 skill 都说了它不好用在哪</li>
+<li><strong>陌生人十分钟装得上</strong> — 安装命令可复制、路径正确</li>
+<li><strong>冲突已排</strong> — 同类只留一个，写明为什么</li>
+<li><strong>链接还活着</strong> — 所有仓库 URL 可访问</li>
+</ol>
+<p>五条全过，才叫做完。</p>
+
+<h2>许可</h2>
+<p>代码 MIT。片中提到各仓库的数据为 2026-12-11 实测值，版权归各自作者。</p>
+</div>
+</body>
+</html>
